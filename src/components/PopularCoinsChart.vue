@@ -24,6 +24,7 @@ const colors = [
 
 const selectedCoinData = ref("1DAY");
 const chartData = ref({});
+const errors = ref({});
 
 const chartOptions = {
   responsive: true,
@@ -77,9 +78,11 @@ const fetchChartData = async () => {
         };
       } else {
         console.error(`There is no chartArray data for ${coin.id}`);
+        errors.value[coin.id] = `No data available for ${coin.symbol}`;
       }
     } catch (error) {
       console.error("Error fetching chart data for " + coin.id, error);
+      errors.value[coin.id] = `Error fetching data: ${error.message}`;
     }
   }
 };
@@ -119,6 +122,20 @@ function formatPrice(price) {
       Today's most popular coins chart
     </h1>
 
+    <div class="w-full text-center mb-4">
+      <label for="timeInterval" class="text-white mr-2">Select Time Interval:</label>
+      <select
+        id="timeInterval"
+        v-model="selectedCoinData"
+        @change="fetchChartData"
+        class="bg-darkBlue text-white px-4 py-2 rounded border border-lightGray"
+      >
+        <option value="1DAY">1 Day</option>
+        <option value="7DAY">1 Week</option>
+        <option value="1MTH">1 Month</option>
+      </select>
+    </div>
+
     <div v-for="coin in topCoins" :key="coin.id" className="w-[45%] mb-6">
       <h2 class="text-white font-bold text-center mb-2">{{ coin.symbol }} Price</h2>
       <Line
@@ -127,7 +144,7 @@ function formatPrice(price) {
         :options="chartOptions"
       />
       <p v-else class="text-white text-center">
-        Error fetching chart data for {{ coin.symbol }}
+        {{ errors[coin.id] || `Error fetching chart data for ${coin.symbol}` }}
       </p>
     </div>
   </div>
